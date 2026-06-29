@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Where Should We Go? ✈️</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #1a1a2e;
+    --blush: #e8c5b0;
+    --rose: #c97d60;
+    --sage: #7d9b8a;
+    --cream: #fdf6ef;
+    --gold: #b8976a;
+    --muted: #8a8a9a;
+    --card: #ffffff;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* ── SCREENS ── */
+  .screen { display: none; }
+  .screen.active { display: flex; flex-direction: column; min-height: 100vh; }
+
+  /* ── LANDING ── */
+  #landing {
+    background: linear-gradient(135deg, var(--ink) 0%, #2d2d4e 60%, #3d2d3e 100%);
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #landing::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 30% 20%, rgba(232,197,176,0.12) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 80%, rgba(125,155,138,0.1) 0%, transparent 50%);
+  }
+
+  .landing-inner { position: relative; z-index: 1; max-width: 500px; }
+
+  .eyebrow {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--blush);
+    margin-bottom: 20px;
+  }
+
+  .landing-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(36px, 8vw, 56px);
+    line-height: 1.15;
+    color: #fff;
+    margin-bottom: 16px;
+  }
+
+  .landing-title em {
+    color: var(--blush);
+    font-style: italic;
+  }
+
+  .landing-sub {
+    color: rgba(255,255,255,0.6);
+    font-size: 15px;
+    line-height: 1.7;
+    margin-bottom: 40px;
+    font-weight: 300;
+  }
+
+  .duo-cards {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-bottom: 40px;
+  }
+
+  .duo-card {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 20px 24px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    flex: 1;
+    max-width: 180px;
+  }
+
+  .duo-card:hover {
+    background: rgba(232,197,176,0.15);
+    border-color: var(--blush);
+    transform: translateY(-2px);
+  }
+
+  .duo-card .avatar {
+    font-size: 28px;
+    margin-bottom: 8px;
+  }
+
+  .duo-card .name {
+    font-family: 'Playfair Display', serif;
+    color: #fff;
+    font-size: 16px;
+    margin-bottom: 4px;
+  }
+
+  .duo-card .label {
+    font-size: 11px;
+    color: rgba(255,255,255,0.45);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .completed-badge {
+    display: inline-block;
+    background: var(--sage);
+    color: #fff;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    margin-top: 6px;
+    letter-spacing: 0.5px;
+  }
+
+  .reveal-btn {
+    background: var(--blush);
+    color: var(--ink);
+    border: none;
+    border-radius: 50px;
+    padding: 14px 36px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: none;
+  }
+
+  .reveal-btn:hover { background: var(--rose); color: #fff; transform: translateY(-1px); }
+  .reveal-btn.visible { display: inline-block; }
+
+  /* ── QUIZ SCREEN ── */
+  #quiz {
+    background: var(--cream);
+    padding: 0;
+  }
+
+  .quiz-header {
+    background: var(--ink);
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .quiz-header .who {
+    font-family: 'Playfair Display', serif;
+    color: #fff;
+    font-size: 16px;
+    flex: 1;
+  }
+
+  .quiz-header .progress-text {
+    color: var(--blush);
+    font-size: 12px;
+    font-weight: 300;
+  }
+
+  .progress-bar {
+    height: 3px;
+    background: rgba(255,255,255,0.1);
+    position: relative;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--rose), var(--blush));
+    transition: width 0.4s ease;
+  }
+
+  .quiz-body {
+    padding: 32px 24px;
+    max-width: 620px;
+    margin: 0 auto;
+    flex: 1;
+  }
+
+  .q-number {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--rose);
+    margin-bottom: 12px;
+    font-weight: 500;
+  }
+
+  .q-text {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(20px, 4vw, 26px);
+    line-height: 1.4;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+
+  .q-sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 28px;
+    font-weight: 300;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 32px;
+  }
+
+  .option {
+    background: #fff;
+    border: 1.5px solid #e8e0d8;
+    border-radius: 14px;
+    padding: 16px 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    text-align: left;
+  }
+
+  .option:hover {
+    border-color: var(--rose);
+    background: #fdf0ea;
+  }
+
+  .option.selected {
+    border-color: var(--rose);
+    background: linear-gradient(135deg, #fdf0ea, #fdf6ef);
+    box-shadow: 0 2px 12px rgba(201,125,96,0.15);
+  }
+
+  .option-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+
+  .option-content { flex: 1; }
+
+  .option-label {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 2px;
+  }
+
+  .option-desc {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 300;
+    line-height: 1.5;
+  }
+
+  .option.selected .option-label { color: var(--rose); }
+
+  /* slider question */
+  .slider-wrap { margin-bottom: 32px; }
+  .slider-labels { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  input[type=range] {
+    width: 100%;
+    accent-color: var(--rose);
+    height: 6px;
+    cursor: pointer;
+  }
+  .slider-value {
+    text-align: center;
+    margin-top: 10px;
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: var(--rose);
+  }
+
+  .nav-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .btn-back {
+    background: none;
+    border: 1.5px solid #ddd;
+    border-radius: 50px;
+    padding: 12px 24px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-back:hover { border-color: var(--ink); color: var(--ink); }
+
+  .btn-next {
+    background: var(--ink);
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    padding: 14px 32px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    flex: 1;
+  }
+
+  .btn-next:hover { background: var(--rose); transform: translateY(-1px); }
+  .btn-next:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  /* ── RESULTS ── */
+  #results {
+    background: var(--ink);
+    padding: 40px 24px;
+    align-items: center;
+  }
+
+  .results-inner { max-width: 680px; width: 100%; margin: 0 auto; }
+
+  .results-eyebrow {
+    text-align: center;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--blush);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .results-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 6vw, 42px);
+    color: #fff;
+    text-align: center;
+    margin-bottom: 8px;
+  }
+
+  .results-sub {
+    text-align: center;
+    color: rgba(255,255,255,0.5);
+    font-size: 14px;
+    margin-bottom: 40px;
+    font-weight: 300;
+  }
+
+  .loading-state {
+    text-align: center;
+    padding: 60px 0;
+  }
+
+  .spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid rgba(232,197,176,0.2);
+    border-top-color: var(--blush);
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+    margin: 0 auto 20px;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-text {
+    color: rgba(255,255,255,0.5);
+    font-size: 14px;
+    font-style: italic;
+  }
+
+  .dest-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px;
+    padding: 28px;
+    margin-bottom: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .dest-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--rose), var(--blush));
+  }
+
+  .dest-rank {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--blush);
+    margin-bottom: 10px;
+  }
+
+  .dest-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    color: #fff;
+    margin-bottom: 6px;
+  }
+
+  .dest-tagline {
+    font-size: 13px;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 16px;
+    font-style: italic;
+  }
+
+  .dest-body {
+    font-size: 14px;
+    color: rgba(255,255,255,0.75);
+    line-height: 1.75;
+    margin-bottom: 16px;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .tag {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 11px;
+    color: rgba(255,255,255,0.6);
+    letter-spacing: 0.5px;
+  }
+
+  .tag.match { background: rgba(125,155,138,0.2); border-color: var(--sage); color: var(--sage); }
+
+  .match-note {
+    background: rgba(125,155,138,0.1);
+    border: 1px solid rgba(125,155,138,0.2);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-top: 14px;
+    font-size: 12px;
+    color: var(--sage);
+    line-height: 1.6;
+  }
+
+  .match-note strong { display: block; margin-bottom: 2px; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
+
+  .error-state {
+    background: rgba(201,125,96,0.1);
+    border: 1px solid rgba(201,125,96,0.3);
+    border-radius: 12px;
+    padding: 20px;
+    color: var(--blush);
+    font-size: 14px;
+    text-align: center;
+    margin: 20px 0;
+  }
+
+  .restart-btn {
+    display: block;
+    margin: 32px auto 0;
+    background: transparent;
+    border: 1.5px solid rgba(255,255,255,0.2);
+    border-radius: 50px;
+    padding: 12px 28px;
+    color: rgba(255,255,255,0.5);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .restart-btn:hover { border-color: var(--blush); color: var(--blush); }
+
+  @media (max-width: 480px) {
+    .duo-cards { flex-direction: column; align-items: center; }
+    .duo-card { max-width: 260px; width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SCREEN 1: LANDING -->
+<div id="landing" class="screen active">
+  <div class="landing-inner">
+    <p class="eyebrow">10th Anniversary · July 2026</p>
+    <h1 class="landing-title">Where should <em>we</em> go?</h1>
+    <p class="landing-sub">Answer honestly. No peeking at each other's choices. At the end, we'll find three places that work for <em>both</em> of you.</p>
+
+    <div class="duo-cards">
+      <div class="duo-card" id="card-niv" onclick="startQuiz('Niv')">
+        <div class="avatar">🌸</div>
+        <div class="name">Niv</div>
+        <div class="label">Takes quiz first</div>
+        <div class="completed-badge" id="badge-niv" style="display:none">✓ Done</div>
+      </div>
+      <div class="duo-card" id="card-d" onclick="startQuiz('D')">
+        <div class="avatar">✦</div>
+        <div class="name">D</div>
+        <div class="label">Takes quiz second</div>
+        <div class="completed-badge" id="badge-d" style="display:none">✓ Done</div>
+      </div>
+    </div>
+
+    <button class="reveal-btn" id="reveal-btn" onclick="showResults()">✨ Reveal our destinations</button>
+  </div>
+</div>
+
+<!-- SCREEN 2: QUIZ -->
+<div id="quiz" class="screen">
+  <div class="quiz-header">
+    <div class="who" id="quiz-who">Niv's turn</div>
+    <div class="progress-text" id="progress-text">1 / 10</div>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:10%"></div></div>
+  <div class="quiz-body" id="quiz-body"></div>
+</div>
+
+<!-- SCREEN 3: RESULTS -->
+<div id="results" class="screen">
+  <div class="results-inner">
+    <p class="results-eyebrow">Your Perfect Anniversary Getaway</p>
+    <h2 class="results-title">The verdict is in 🥂</h2>
+    <p class="results-sub" id="results-sub">Based on what both of you said...</p>
+    <div id="results-content"></div>
+    <button class="restart-btn" onclick="restart()">Start over</button>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    id: "travel_time",
+    type: "options",
+    text: "How far are you willing to travel?",
+    sub: "From Hosur — be honest, not aspirational.",
+    options: [
+      { icon: "🚗", label: "Under 3 hours by road", desc: "Straight there, no stress", value: "short" },
+      { icon: "✈️", label: "A quick flight (1–2 hrs)", desc: "Happy to fly if it's worth it", value: "flight_short" },
+      { icon: "🗺️", label: "Wherever is best", desc: "Distance is not the vibe filter", value: "any" }
+    ]
+  },
+  {
+    id: "setting",
+    type: "options",
+    text: "What setting feels right for this trip?",
+    sub: "Close your eyes and picture the ideal backdrop.",
+    options: [
+      { icon: "🏔️", label: "Misty hills & cool air", desc: "Greenery, fog, maybe a fireplace", value: "hills" },
+      { icon: "🌊", label: "Coast & sea breeze", desc: "Waves, salt air, sundowners", value: "coast" },
+      { icon: "🏙️", label: "A proper city escape", desc: "Boutique hotel, good food, art", value: "city" },
+      { icon: "🌿", label: "Jungle / Wildlife / Forest", desc: "Away from people, into nature", value: "wild" }
+    ]
+  },
+  {
+    id: "vibe",
+    type: "options",
+    text: "What's the core vibe of this trip?",
+    sub: "Pick the one that makes your shoulders drop.",
+    options: [
+      { icon: "😴", label: "Total decompression", desc: "Do nothing. Gloriously.", value: "relax" },
+      { icon: "🍷", label: "Romantic & indulgent", desc: "Good food, slow mornings, us", value: "romantic" },
+      { icon: "🎒", label: "Explore & discover", desc: "New experiences, some adventure", value: "explore" },
+      { icon: "🧘", label: "Reset & restore", desc: "Spa, silence, maybe yoga", value: "wellness" }
+    ]
+  },
+  {
+    id: "accommodation",
+    type: "options",
+    text: "What kind of place do you want to stay in?",
+    sub: "Be specific — the room matters.",
+    options: [
+      { icon: "🏨", label: "Full-service hotel", desc: "Room service, pool, no thinking", value: "hotel" },
+      { icon: "🏡", label: "A boutique / heritage property", desc: "Character, story, a little quirky", value: "boutique" },
+      { icon: "🌲", label: "Eco-resort / Homestay", desc: "Immersed in nature or local life", value: "eco" },
+      { icon: "🛖", label: "Private villa or cottage", desc: "Just us, our own space, no guests", value: "villa" }
+    ]
+  },
+  {
+    id: "food",
+    type: "options",
+    text: "Food is a big part of travel for me.",
+    sub: "Choose what actually describes you.",
+    options: [
+      { icon: "🍽️", label: "Yes — I plan trips around meals", desc: "Restaurant shortlists before we land", value: "foodie" },
+      { icon: "😊", label: "Important, but not the whole point", desc: "I want good food, not a mission", value: "casual" },
+      { icon: "🌱", label: "Simple and local please", desc: "Street food, dhabas, no fuss", value: "simple" }
+    ]
+  },
+  {
+    id: "activity",
+    type: "options",
+    text: "On a free afternoon, what would you choose?",
+    sub: "No wrong answers here.",
+    options: [
+      { icon: "📚", label: "Book + hammock + silence", desc: "Horizontal is a valid activity", value: "rest" },
+      { icon: "🥾", label: "A good long walk or hike", desc: "Legs moving, scenery changing", value: "hike" },
+      { icon: "🛁", label: "Spa or a long bath", desc: "Massage, steam, oblivion", value: "spa" },
+      { icon: "🎭", label: "Explore local culture", desc: "Temples, markets, street life", value: "culture" }
+    ]
+  },
+  {
+    id: "crowd",
+    type: "options",
+    text: "How do you feel about other tourists?",
+    sub: "Be honest — your peace is on the line.",
+    options: [
+      { icon: "🏝️", label: "Avoid them entirely", desc: "The fewer people, the better", value: "avoid" },
+      { icon: "🙂", label: "A little buzz is fine", desc: "Doesn't bother me much", value: "neutral" },
+      { icon: "🎉", label: "Energy is good!", desc: "I like a lively place", value: "lively" }
+    ]
+  },
+  {
+    id: "monsoon",
+    type: "options",
+    text: "It's July — monsoon season. Your take?",
+    sub: "This is the trip date, not hypothetical.",
+    options: [
+      { icon: "🌧️", label: "I actually love the rains", desc: "Misty views, dramatic skies, cozy", value: "love_rain" },
+      { icon: "🌤️", label: "Fine with it if we stay dry", desc: "As long as we're comfortable", value: "ok_rain" },
+      { icon: "☀️", label: "I want dry weather if possible", desc: "Let's pick somewhere with less rain", value: "avoid_rain" }
+    ]
+  },
+  {
+    id: "must_have",
+    type: "options",
+    text: "One thing this trip absolutely must have:",
+    sub: "Your non-negotiable.",
+    options: [
+      { icon: "🌅", label: "A view that stops me cold", desc: "Scenic beauty above all", value: "view" },
+      { icon: "🍸", label: "Good nightlife or bar scene", desc: "Cocktails, music, actual fun evenings", value: "nightlife" },
+      { icon: "📴", label: "No phone signal ideally", desc: "Genuine disconnection", value: "disconnect" },
+      { icon: "💆", label: "A world-class spa", desc: "Non-negotiable pampering", value: "spa_must" }
+    ]
+  },
+  {
+    id: "memory",
+    type: "options",
+    text: "In 10 years, what do you want to remember about this trip?",
+    sub: "Your tenth anniversary — make it count.",
+    options: [
+      { icon: "🌊", label: "That one stunning place we found", desc: "A single, perfect location", value: "place" },
+      { icon: "🍴", label: "The food and wine and laughter", desc: "The meals we'll talk about forever", value: "food_memory" },
+      { icon: "🌿", label: "Feeling completely at peace", desc: "That rare stillness we found", value: "peace" },
+      { icon: "💃", label: "We actually did something new", desc: "An experience, an adventure", value: "adventure" }
+    ]
+  }
+];
+
+let answers = { Niv: {}, D: {} };
+let currentPerson = null;
+let currentQ = 0;
+let tempAnswers = {};
+
+function startQuiz(person) {
+  currentPerson = person;
+  currentQ = 0;
+  tempAnswers = {};
+  document.getElementById('quiz-who').textContent = `${person}'s turn`;
+  showQuestion();
+  showScreen('quiz');
+}
+
+function showQuestion() {
+  const q = QUESTIONS[currentQ];
+  const total = QUESTIONS.length;
+  document.getElementById('progress-text').textContent = `${currentQ + 1} / ${total}`;
+  document.getElementById('progress-fill').style.width = `${((currentQ + 1) / total) * 100}%`;
+
+  let html = `<div class="q-number">Question ${currentQ + 1}</div>
+              <h2 class="q-text">${q.text}</h2>
+              <p class="q-sub">${q.sub}</p>`;
+
+  if (q.type === 'options') {
+    html += `<div class="options" id="opts">`;
+    q.options.forEach((opt, i) => {
+      const sel = tempAnswers[q.id] === opt.value ? 'selected' : '';
+      html += `<div class="option ${sel}" onclick="selectOption('${q.id}', '${opt.value}', this)">
+        <div class="option-icon">${opt.icon}</div>
+        <div class="option-content">
+          <div class="option-label">${opt.label}</div>
+          <div class="option-desc">${opt.desc}</div>
+        </div>
+      </div>`;
+    });
+    html += `</div>`;
+  }
+
+  html += `<div class="nav-row">
+    ${currentQ > 0 ? `<button class="btn-back" onclick="prevQ()">← Back</button>` : ''}
+    <button class="btn-next" id="btn-next" onclick="nextQ()" ${tempAnswers[q.id] ? '' : 'disabled'}>
+      ${currentQ === total - 1 ? 'Finish ✓' : 'Next →'}
+    </button>
+  </div>`;
+
+  document.getElementById('quiz-body').innerHTML = html;
+}
+
+function selectOption(qId, value, el) {
+  document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  tempAnswers[qId] = value;
+  document.getElementById('btn-next').disabled = false;
+}
+
+function nextQ() {
+  if (currentQ < QUESTIONS.length - 1) {
+    currentQ++;
+    showQuestion();
+  } else {
+    answers[currentPerson] = { ...tempAnswers };
+    document.getElementById(`badge-${currentPerson.toLowerCase()}`).style.display = 'inline-block';
+    showScreen('landing');
+    checkBothDone();
+  }
+}
+
+function prevQ() {
+  if (currentQ > 0) { currentQ--; showQuestion(); }
+}
+
+function checkBothDone() {
+  const nivDone = Object.keys(answers.Niv).length > 0;
+  const dDone = Object.keys(answers.D).length > 0;
+  document.getElementById('reveal-btn').classList.toggle('visible', nivDone && dDone);
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+async function showResults() {
+  showScreen('results');
+  const el = document.getElementById('results-content');
+  el.innerHTML = `<div class="loading-state">
+    <div class="spinner"></div>
+    <p class="loading-text">Reading your hearts... finding your perfect places...</p>
+  </div>`;
+
+  const prompt = buildPrompt();
+
+  try {
+    const resp = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 1800,
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+
+    const data = await resp.json();
+    const text = data.content?.[0]?.text || '';
+
+    let parsed;
+    try {
+      const clean = text.replace(/```json|```/g, '').trim();
+      parsed = JSON.parse(clean);
+    } catch {
+      el.innerHTML = `<div class="error-state">Something went wrong reading the response. Try refreshing!</div>`;
+      return;
+    }
+
+    renderResults(parsed);
+  } catch (err) {
+    el.innerHTML = `<div class="error-state">Couldn't connect to the recommendation engine. Check your connection and try again.</div>`;
+  }
+}
+
+function buildPrompt() {
+  const labels = {
+    travel_time: "Travel time tolerance",
+    setting: "Preferred setting",
+    vibe: "Trip vibe",
+    accommodation: "Accommodation type",
+    food: "Food importance",
+    activity: "Preferred activity",
+    crowd: "Crowd tolerance",
+    monsoon: "Monsoon attitude",
+    must_have: "Non-negotiable must-have",
+    memory: "What they want to remember"
+  };
+
+  let nivStr = Object.entries(answers.Niv).map(([k,v]) => `${labels[k]}: ${v}`).join('\n');
+  let dStr = Object.entries(answers.D).map(([k,v]) => `${labels[k]}: ${v}`).join('\n');
+
+  return `You are a smart, opinionated travel recommender. A couple is planning a 3-day anniversary trip (July 10-12, 2026) starting from Hosur, Tamil Nadu (near Bengaluru). Budget is mid-range. No kids, just the two of them.
+
+Here are their individual quiz answers:
+
+NIV's answers:
+${nivStr}
+
+D's answers:
+${dStr}
+
+Based on these preferences, recommend exactly 3 destinations that work well for BOTH of them. Consider practical logistics (July is monsoon season in many parts of India). Prioritize places reachable from Hosur within the travel time they prefer. Be specific and honest — if there's a mismatch in preferences, acknowledge it and explain which destination is the best compromise.
+
+Respond ONLY with a valid JSON array. No preamble, no markdown backticks. Format:
+[
+  {
+    "rank": "Best Match",
+    "name": "Destination Name",
+    "tagline": "One evocative sentence",
+    "why": "2-3 sentences explaining why this works for both of them specifically. Reference their actual answers.",
+    "logistics": "Travel time from Hosur, how to get there, where to stay (1-2 specific property suggestions at mid-range).",
+    "monsoon_note": "One sentence on what July is like here specifically.",
+    "match_insight": "Where their preferences aligned and where one person might need to compromise.",
+    "tags": ["tag1", "tag2", "tag3", "tag4"]
+  },
+  ...
+]`;
+}
+
+function renderResults(destinations) {
+  let html = '';
+  destinations.forEach((d, i) => {
+    html += `<div class="dest-card">
+      <div class="dest-rank">${d.rank || `Option ${i+1}`}</div>
+      <div class="dest-name">${d.name}</div>
+      <div class="dest-tagline">${d.tagline}</div>
+      <div class="dest-body">${d.why}</div>
+      <div class="dest-body" style="color:rgba(255,255,255,0.55);font-size:13px;">${d.logistics}</div>
+      <div class="dest-body" style="color:rgba(184,151,106,0.8);font-size:12px;font-style:italic;">🌧️ ${d.monsoon_note}</div>
+      <div class="tags">${(d.tags||[]).map(t => `<span class="tag">${t}</span>`).join('')}</div>
+      ${d.match_insight ? `<div class="match-note"><strong>💬 Compatibility note</strong>${d.match_insight}</div>` : ''}
+    </div>`;
+  });
+
+  document.getElementById('results-content').innerHTML = html;
+}
+
+function restart() {
+  answers = { Niv: {}, D: {} };
+  document.getElementById('badge-niv').style.display = 'none';
+  document.getElementById('badge-d').style.display = 'none';
+  document.getElementById('reveal-btn').classList.remove('visible');
+  showScreen('landing');
+}
+</script>
+</body>
+</html>
